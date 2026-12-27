@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Repair Slips">
+<title>Repair Slip System</title>
+<link rel="stylesheet" href="app.css">
+<style id="pgs"></style></head>
+<body><div id="app">
+<header><h1>🔧 Repair Slip System</h1>
+<nav><button data-tab="New" class="on">New slip</button><button data-tab="Pend">Pending <span id="pcnt"></span></button><button data-tab="Rec">Records <span id="cnt"></span></button><button data-tab="Cust">Customers</button><button data-tab="Set">Settings</button></nav></header>
+
+<div id="fsb" class="fsb"></div>
+<section id="pgNew"><div class="grid">
+<div class="card">
+ <label>Job status</label><select id="status"><option>Estimate given</option><option>Received</option><option>In repair</option><option>Ready</option><option>Delivered</option><option>Cancelled</option></select>
+ <div class="two"><div><label>Customer name</label><input id="cname"></div><div><label>Phone</label><input id="cphone" type="tel"></div></div>
+ <div id="hist" class="hist hide"></div>
+ <div class="two"><div><label>Device (brand &amp; model)</label><input id="brand" placeholder="e.g. Redmi Note 11"></div><div><label>IMEI / serial</label><input id="imei"></div></div>
+ <label>Problem reported</label><textarea id="issue"></textarea>
+ <label>Received with device</label>
+ <div class="chk"><label><input type="checkbox" class="acc" value="SIM">SIM</label><label><input type="checkbox" class="acc" value="Memory card">Memory card</label><label><input type="checkbox" class="acc" value="Cover">Cover</label><label><input type="checkbox" class="acc" value="Charger">Charger</label><label><input type="checkbox" class="acc" value="Battery">Battery</label><label><input type="checkbox" class="acc" value="Phone switched off/dead">Dead on arrival</label></div>
+ <label>Condition at drop-off (printed on the slip)</label>
+ <div class="chk"><label><input type="checkbox" class="cond" value="Screen cracked">Screen cracked</label><label><input type="checkbox" class="cond" value="Body dented / scratched">Body dented / scratched</label><label><input type="checkbox" class="cond" value="Back glass cracked">Back glass cracked</label><label><input type="checkbox" class="cond" value="Water damage signs">Water damage signs</label><label><input type="checkbox" class="cond" value="Not powering on">Not powering on</label><label><input type="checkbox" class="cond" value="Touch not working">Touch not working</label><label><input type="checkbox" class="cond" value="Camera damaged">Camera damaged</label><label><input type="checkbox" class="cond" value="Buttons not working">Buttons not working</label></div>
+ <label>Repair items / parts <span class="note">(tick the box at the end of a line if that item carries warranty)</span></label><div id="items"></div>
+ <button type="button" id="addItem">+ Add line</button>
+ <datalist id="rl"><option>Screen replacement</option><option>Battery replacement</option><option>Charging port repair</option><option>Speaker / earpiece</option><option>Microphone</option><option>Camera</option><option>Back glass / body</option><option>Software / flashing</option><option>Water damage cleaning</option><option>Diagnostic charge</option></datalist>
+ <div class="two"><div><label>Discount</label><input id="disc" type="number" min="0"></div><div><label>Paid so far (advance or full)</label><input id="adv" type="number" min="0"></div></div>
+ <div class="two"><div><label>Expected delivery</label><input id="eta" type="date"></div><div><label>Warranty days (for ticked items)</label><input id="warr" type="number" min="0" value="30"></div></div>
+ <label>Notes (optional)</label><input id="notes">
+ <div class="bar"><button class="pri" id="save">Save</button><button id="wa" class="wa">Send on WhatsApp</button><button id="print">Print / Save PDF</button><button id="new">New blank</button></div>
+</div>
+<div><div class="wrap"><div id="slip" class="p-a5"></div></div>
+<p class="note">Tip: in the print window choose “Save as PDF” as the printer to get a PDF file.</p></div>
+</div></section>
+
+<section id="pgPend" class="hide card"><div id="psum" class="note"></div><div id="plist"></div></section>
+<section id="pgCust" class="hide card"><label>Offer message (sent with the “Send offer” button; {name}, {shop} and {insta} are filled in)</label><textarea id="s_promo"></textarea>
+ <div class="bar"><button id="csv">Download customer list (CSV)</button><span class="note" id="ccnt" style="align-self:center"></span></div>
+ <input id="cq" placeholder="Search customers" style="margin-top:10px"><div id="clist"></div></section>
+<section id="pgRec" class="hide card"><input id="q" placeholder="Search by name, phone, device or slip number"><div id="list"></div></section>
+
+<section id="pgSet" class="hide card">
+ <div class="two"><div><label>Shop name</label><input id="s_shop"></div><div><label>Phone</label><input id="s_ph"></div></div>
+ <label>Address</label><input id="s_addr">
+ <div class="two"><div><label>GSTIN (optional)</label><input id="s_gst"></div><div><label>Currency symbol</label><input id="s_cur"></div></div>
+ <label>WhatsApp country code (added to 10-digit numbers)</label><input id="s_cc" inputmode="numeric">
+ <label>Paper size</label><select id="s_paper"><option value="a5">A5 / half sheet</option><option value="a4">A4</option><option value="th">80 mm thermal roll</option></select>
+ <h3>Terms &amp; conditions</h3>
+ <p class="note">Each slip prints the common terms plus the terms for the job's current status. In the text, {cur} becomes your currency symbol, {warr} the warranty days of that job, and {ev}, {cd} and {sf} the numbers below. {warranty} (Delivered) picks one of the two warranty wordings.</p>
+ <div class="two"><div><label>Estimate valid (days)</label><input id="s_ev" type="number" min="1"></div><div><label>Collect within (days)</label><input id="s_cd" type="number" min="1"></div></div>
+ <label>Storage fee per day after the collection period</label><input id="s_sf" type="number" min="0">
+ <label>Common terms (printed at every stage)</label><textarea id="s_tc" style="min-height:70px"></textarea>
+ <label>Estimate given</label><textarea id="s_t0" style="min-height:70px"></textarea>
+ <label>Received</label><textarea id="s_t1" style="min-height:70px"></textarea>
+ <label>In repair</label><textarea id="s_t2" style="min-height:70px"></textarea>
+ <label>Ready</label><textarea id="s_t3" style="min-height:70px"></textarea>
+ <label>Delivered (receipt)</label><textarea id="s_t4" style="min-height:70px"></textarea>
+ <label>Cancelled</label><textarea id="s_t5" style="min-height:70px"></textarea>
+ <label>Warranty wording when items are ticked (W)</label><textarea id="s_twarr" style="min-height:70px"></textarea>
+ <label>Warranty wording when no item is under warranty</label><textarea id="s_tnow" style="min-height:70px"></textarea>
+ <div class="bar"><button id="trst">Reset terms to the defaults</button></div>
+ <h3>Instagram &amp; reviews</h3>
+ <div class="two"><div><label>Instagram handle (without @)</label><input id="s_insta"></div><div><label>Google review link (optional)</label><input id="s_review"></div></div>
+ <h3>Data file (recommended)</h3>
+ <p class="note">Keep your records in a real file on this computer so clearing the browser or reinstalling the extension can never delete them. Every change is saved to the file automatically. Put the file inside a OneDrive, Google Drive or Dropbox folder to also get an online copy. After restarting the browser you may need to click the yellow bar once to allow access again.</p>
+ <div class="bar"><button id="fsnew" class="pri">Create new data file</button><button id="fsopen">Open existing data file</button></div>
+ <h3>Automatic daily backups</h3>
+ <p class="note">Choose a folder (ideally in OneDrive, Google Drive or Dropbox). A dated backup file is saved there automatically and the latest 30 are kept.</p>
+ <div class="bar"><button id="bkset">Choose backup folder</button></div><p class="note" id="bkst"></p>
+ <h3>Manual backup</h3>
+ <p class="note">Records are stored inside this browser. Download a backup regularly and keep it somewhere safe.</p>
+ <div class="bar"><button id="exp">Download backup</button><button id="impb">Restore from backup</button><input type="file" id="imp" accept=".json,application/json" class="hide"></div>
+</section>
+</div><div id="toast"></div>
+<script src="app.js"></script>
+<script src="pwa.js"></script>
+</body></html>
